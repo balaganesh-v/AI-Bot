@@ -2,53 +2,58 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8" />
+    <meta charset="UTF-8">
     <title>AI Chat</title>
 
-    <link rel="stylesheet" href="/static/styles.css" />
-
-    <!-- Highlight.js for Syntax Coloring -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/default.min.css">
-
+    <!-- Highlight.js -->
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/github-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
 
-    <script>hljs.highlightAll();</script>
-
-    <script>
-        window.onload = function () {
-            const chatBox = document.getElementById("chat-box");
-            chatBox.scrollTop = chatBox.scrollHeight;
-        };
-    </script>
+    <link rel="stylesheet" href="/static/styles.css">
 </head>
 
 <body>
+
     <div class="chat-container">
 
         <div id="chat-box" class="chat-box">
+
             {% for msg in messages %}
+            {% set idx = loop.index %}
 
             {% if msg.sender == "user" %}
-            <div class="message user">{{ msg.text }}</div>
+            <div class="message user" id="msg-{{ idx }}">
+                <div class="msg-text">{{ msg.text }}</div>
+
+                <button class="edit-btn" onclick="startEdit({{ idx }})">
+                    ✏️ Edit
+                </button>
+            </div>
+
             {% else %}
-            <div class="message bot">
-                {% if msg.is_html %}
-                {{ msg.text | safe }}
-                {% else %}
-                {{ msg.text }}
-                {% endif %}
+            <div class="message bot" id="msg-{{ idx }}">
+                <div class="bot-html">{{ msg.text | safe }}</div>
             </div>
             {% endif %}
 
             {% endfor %}
+
         </div>
 
-        <form action="/chat" method="post" class="input-area">
-            <textarea name="user_input" placeholder="Type a message..." required></textarea>
+        <form id="chat-form" action="/chat" method="post" class="input-area">
+            <textarea id="user_input" name="user_input" placeholder="Type a message..." required></textarea>
+
+            <input type="hidden" id="edit_mode" name="edit_mode" value="0">
+            <input type="hidden" id="edit_index" name="edit_index" value="0">
+
             <button type="submit">Send</button>
         </form>
 
     </div>
+
+    <script src="/static/script.js"></script>
+
 </body>
 
 </html>
